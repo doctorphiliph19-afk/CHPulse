@@ -443,6 +443,15 @@ function App() {
         </Routes>
       </main>
 
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        {visibleNavItems.slice(0, 6).map(([icon, label, to]) => (
+          <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'mobile-nav-item active' : 'mobile-nav-item'}>
+            <Icon name={icon} size={20} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
       {modal && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}><section className="modal" role="dialog" aria-modal="true"><button type="button" className="modal-close" aria-label="Close" onClick={() => setModal(null)}>Ã—</button>
         {modal === 'notifications' && <><p className="modal-eyebrow">Updates</p><h2>Notifications</h2><p className="modal-description">No notifications yet.</p></>}
         {modal === 'profile' && <><p className="modal-eyebrow">Account</p><h2>{user.name}</h2><p className="modal-description">{formatRole(user.role)} · {user.email}</p><button type="button" className="secondary-button" onClick={handleLogout}>Sign out</button></>}

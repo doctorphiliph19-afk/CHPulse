@@ -1,0 +1,17 @@
+{
+  "name": "CHPulse",
+  "short_name": "CHPulse",
+  "description": "Community health operations and referral management",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f8",
+  "theme_color": "#176b45",
+  "icons": [
+    {
+      "src": "/chpulse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

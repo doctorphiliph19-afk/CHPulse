@@ -1,8 +1,14 @@
-require('dotenv').config()
+﻿require('dotenv').config()
 
 const cors = require('cors')
 const express = require('express')
 const sequelize = require('./database')
+const organizationRoutes = require('./modules/organizations/organization.routes')
+const authRoutes = require('./modules/auth/auth.routes')
+const chpRoutes = require('./modules/chps/chp.routes')
+const referralRoutes = require('./modules/referrals/referral.routes')
+const followUpRoutes = require('./modules/follow-ups/follow-up.routes')
+const attendanceRoutes = require('./modules/attendance/attendance.routes')
 
 const app = express()
 const port = Number(process.env.PORT || 3000)
@@ -12,20 +18,41 @@ app.use(
     origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
   }),
 )
-app.use(express.json())
+app.use(express.json({ limit: '32kb' }))
+
+app.use('/api/organizations', organizationRoutes)
+app.use('/api/auth', authRoutes)
+app.use('/api/chps', chpRoutes)
+app.use('/api/referrals', referralRoutes)
+app.use('/api/follow-ups', followUpRoutes)
+app.use('/api/attendance', attendanceRoutes)
 
 app.get('/api/health', async (_request, response) => {
   try {
     await sequelize.authenticate()
     response.json({ status: 'ok', database: 'connected' })
   } catch (error) {
-    console.error('Health check could not connect to PostgreSQL:', error)
+    console.error('Health check could not connect to PostgreSQL:', error.message)
     response.status(503).json({ status: 'error', database: 'disconnected' })
   }
 })
 
 app.use((_request, response) => {
   response.status(404).json({ error: 'Not found' })
+})
+
+app.use((error, _request, response, _next) => {
+  if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
+    console.warn(`Request error ${error.status}: ${error.message}`)
+  } else {
+    console.error('Unhandled request error:', error)
+  }
+  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600
+    ? error.status
+    : 500
+  response.status(status).json({
+    message: status === 500 ? 'An unexpected error occurred.' : error.message,
+  })
 })
 
 async function start() {
@@ -35,7 +62,7 @@ async function start() {
       console.log(`CHPulse API listening on http://localhost:${port}`)
     })
   } catch (error) {
-    console.error('Could not connect to PostgreSQL. API was not started:', error)
+    console.error('Could not connect to PostgreSQL. API was not started:', error.message)
     process.exitCode = 1
   }
 }
