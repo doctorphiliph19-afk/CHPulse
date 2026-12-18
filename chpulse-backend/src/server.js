@@ -22,6 +22,18 @@ app.use(
 )
 app.use(express.json({ limit: '32kb' }))
 
+app.get('/', (_request, response) => {
+  response.json({
+    name: 'CHPulse API',
+    status: 'running',
+    health: '/api/health',
+  })
+})
+
+app.get('/favicon.ico', (_request, response) => {
+  response.status(204).end()
+})
+
 app.use('/api/organizations', organizationRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/chps', chpRoutes)
@@ -43,9 +55,6 @@ const frontendDist = path.resolve(__dirname, '../../chpulse-frontend/dist')
 const frontendIndex = path.join(frontendDist, 'index.html')
 
 if (fs.existsSync(frontendDist)) {
-  app.get('/favicon.ico', (_request, response) => {
-    response.status(204).end()
-  })
   app.use(express.static(frontendDist))
   app.use((request, response, next) => {
     if (
