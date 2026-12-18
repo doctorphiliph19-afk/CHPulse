@@ -2,6 +2,8 @@
 
 const cors = require('cors')
 const express = require('express')
+const fs = require('fs')
+const path = require('path')
 const sequelize = require('./database')
 const organizationRoutes = require('./modules/organizations/organization.routes')
 const authRoutes = require('./modules/auth/auth.routes')
@@ -20,18 +22,6 @@ app.use(
 )
 app.use(express.json({ limit: '32kb' }))
 
-app.get('/', (_request, response) => {
-  response.json({
-    name: 'CHPulse API',
-    status: 'running',
-    health: '/api/health',
-  })
-})
-
-app.get('/favicon.ico', (_request, response) => {
-  response.status(204).end()
-})
-
 app.use('/api/organizations', organizationRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/chps', chpRoutes)
@@ -48,6 +38,27 @@ app.get('/api/health', async (_request, response) => {
     response.status(503).json({ status: 'error', database: 'disconnected' })
   }
 })
+
+const frontendDist = path.resolve(__dirname, '../../chpulse-frontend/dist')
+const frontendIndex = path.join(frontendDist, 'index.html')
+
+if (fs.existsSync(frontendDist)) {
+  app.get('/favicon.ico', (_request, response) => {
+    response.status(204).end()
+  })
+  app.use(express.static(frontendDist))
+  app.use((request, response, next) => {
+    if (
+      request.method === 'GET'
+      && !request.path.startsWith('/api/')
+      && request.accepts('html')
+    ) {
+      response.sendFile(frontendIndex)
+      return
+    }
+    next()
+  })
+}
 
 app.use((_request, response) => {
   response.status(404).json({ error: 'Not found' })
