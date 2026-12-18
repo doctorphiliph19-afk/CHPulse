@@ -62,7 +62,12 @@ async function start() {
       console.log(`CHPulse API listening on http://localhost:${port}`)
     })
   } catch (error) {
-    console.error('Could not connect to PostgreSQL. API was not started:', error.message)
+    console.error('Could not connect to PostgreSQL. API was not started.')
+    console.error('Error name:', error.name)
+    console.error('Error message:', error.message)
+    console.error('Error code:', error.original?.code || error.parent?.code || 'N/A')
+    console.error('Database detail:', error.original?.detail || error.parent?.detail || 'N/A')
+
     process.exitCode = 1
   }
 }
