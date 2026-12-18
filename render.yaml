@@ -2,7 +2,7 @@ services:
   - type: web
     name: chpulse
     runtime: node
-    buildCommand: cd chpulse-frontend && npm ci && npm run build && cd ../chpulse-backend && npm ci
+    buildCommand: cd chpulse-frontend && npm ci --include=dev && npm run build && cd ../chpulse-backend && npm ci
     startCommand: cd chpulse-backend && npm start
     healthCheckPath: /api/health
     envVars:
