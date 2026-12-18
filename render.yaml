@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: chpulse
+    runtime: node
+    buildCommand: cd chpulse-frontend && npm ci && npm run build && cd ../chpulse-backend && npm ci
+    startCommand: cd chpulse-backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        value: https://chpulse-r5hj.onrender.com
